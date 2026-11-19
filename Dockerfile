@@ -10,8 +10,12 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 
-# 8000/tcp: HTTP API 与 /docs；9999/udp: 本地回显端
-EXPOSE 8000/tcp 9999/udp
+# 8000/tcp: HTTP API 与 /docs；9999/udp: 本地回显端；9998/udp: 设备认证接收端
+EXPOSE 8000/tcp 9999/udp 9998/udp
+
+# 认证状态持久化目录（docker compose 用命名卷挂载）
+RUN mkdir -p /data
+VOLUME ["/data"]
 
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
     CMD python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/',timeout=2)" || exit 1

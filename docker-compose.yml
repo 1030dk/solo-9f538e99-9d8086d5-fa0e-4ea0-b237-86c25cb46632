@@ -5,8 +5,20 @@ services:
     ports:
       - "8000:8000"        # HTTP API / /docs
       - "9999:9999/udp"    # 本地回显端（容器内探测默认走 127.0.0.1，此映射供宿主机手工验证）
+      - "9998:9998/udp"    # 设备报文认证接收端（HMAC-SHA256）
     environment:
       ECHO_HOST: 0.0.0.0        # 回显端监听地址
       ECHO_PORT: "9999"         # 回显端 UDP 端口
       PROBE_TARGET_HOST: 127.0.0.1  # 探测默认目标（容器内本地回显端）
+      AUTH_HOST: 0.0.0.0        # 认证接收端监听地址
+      AUTH_PORT: "9998"         # 认证接收端 UDP 端口
+      AUTH_SEND_TARGET_HOST: 127.0.0.1  # POST /auth/send 默认目标
+      AUTH_SEND_TARGET_PORT: "9998"
+      AUTH_TRANSITION_SECONDS: "30"     # 换钥后旧版本仍可接收的过渡秒数
+      AUTH_STATE_PATH: /data/auth_state.json  # 密钥/过渡期限/接收记录持久化位置
+    volumes:
+      - auth-state:/data        # 容器重启后沿用原密钥状态、过渡期限与接收记录
     restart: unless-stopped
+
+volumes:
+  auth-state:
